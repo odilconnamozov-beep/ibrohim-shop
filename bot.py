@@ -5,7 +5,9 @@ import logging
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import Message
+
 from dotenv import load_dotenv
+from keyboards import main_menu
 
 load_dotenv()
 
@@ -20,9 +22,23 @@ dp = Dispatcher()
 async def start_handler(message: Message):
     await message.answer(
         "🛍 Добро пожаловать в IBROHIM SHOP!\n\n"
-        "Покупайте товары прямо в Telegram.\n\n"
-        "Разработчик: ODIL NAMOZOV"
+        "Выберите нужный раздел:",
+        reply_markup=main_menu()
     )
+
+
+@dp.message()
+async def menu_handler(message: Message):
+    if message.text == "🛍 Каталог товаров":
+        await message.answer("🛍 Каталог товаров скоро откроется!")
+    elif message.text == "🛒 Моя корзина":
+        await message.answer("🛒 Ваша корзина пока пуста.")
+    elif message.text == "📦 Мои заказы":
+        await message.answer("📦 У вас пока нет заказов.")
+    elif message.text == "👤 Мой профиль":
+        await message.answer("👤 Ваш профиль будет доступен скоро.")
+    elif message.text == "☎️ Поддержка":
+        await message.answer("☎️ Поддержка IBROHIM SHOP.")
 
 
 async def main():
