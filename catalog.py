@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import Message
 from sqlalchemy import select
+
 from database import Product, engine
 
 router = Router()
@@ -12,19 +13,14 @@ async def show_catalog(message: Message):
         await message.answer("Каталог временно недоступен.")
         return
 
-    from database import Base
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
     async with engine.connect() as conn:
         result = await conn.execute(
-            select(Product).where(Product.is_active == True)
+            select(Product).where(Product.is_active.is_(True))
         )
-        products = result.fetchall()
+        products = result.scalars().all()
 
     if not products:
-        await message.answer("🛍 Пока товаров нет. Скоро каталог откроется!")
+        await message.answer("🛍 Пока товаров нет.")
         return
 
     for product in products:
