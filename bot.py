@@ -1,0 +1,37 @@
+import asyncio
+import os
+import logging
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+from dotenv import load_dotenv
+
+load_dotenv()
+
+TOKEN = os.getenv("BOT_TOKEN")
+
+logging.basicConfig(level=logging.INFO)
+
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start_handler(message: Message):
+    await message.answer(
+        "🛍 Добро пожаловать в IBROHIM SHOP!\n\n"
+        "Покупайте товары прямо в Telegram.\n\n"
+        "Разработчик: ODIL NAMOZOV"
+    )
+
+
+async def main():
+    if not TOKEN:
+        raise RuntimeError("BOT_TOKEN не найден")
+
+    bot = Bot(token=TOKEN)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
