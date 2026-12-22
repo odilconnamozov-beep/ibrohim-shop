@@ -18,6 +18,8 @@ TOKEN = os.getenv("BOT_TOKEN")
 logging.basicConfig(level=logging.INFO)
 
 dp = Dispatcher()
+dp.include_router(catalog_router)
+dp.include_router(cart_router)
 
 
 @dp.message(CommandStart())
