@@ -8,6 +8,8 @@ from aiogram.types import Message
 
 from dotenv import load_dotenv
 from keyboards import main_menu
+from catalog import router as catalog_router
+from cart import router as cart_router
 
 load_dotenv()
 
