@@ -1,4 +1,3 @@
-
 from database import Product, engine
 
 router = Router()
@@ -26,3 +25,4 @@ async def show_catalog(message: Message):
             f"💰 Цена: {product.price} TJS\n"
             f"📦 Остаток: {product.stock}"
         )
+
