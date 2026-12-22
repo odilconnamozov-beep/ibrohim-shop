@@ -33,7 +33,7 @@ async def show_catalog(message: Message):
     for product in products:
         caption = (
             f"🛍 {product.name}\n\n"
-            f"💰 Цена: {product.price:g} TJS\n"
+            f"💰 Цена: {product.price:.2f} TJS\n"
             f"📦 Остаток: {product.stock}"
         )
 

@@ -1,63 +1,50 @@
-
 import asyncio
+import os
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
 from database import (
-    Base,
-    engine,
     AsyncSessionLocal,
     ShopSettings,
+    create_tables,
+    engine,
 )
-
-from sqlalchemy import select
 
 
 INITIAL_OWNER_ID = 5054139349
 
 
 async def init_db():
+    """Создаёт таблицы и запоминает владельца. Повторный запуск безопасен."""
 
-    if engine is None or AsyncSessionLocal is None:
+    if engine is None:
         raise RuntimeError(
             "DATABASE_URL не найден. Проверь настройки окружения."
         )
 
-    # Создаём таблицы, если их ещё нет
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+    await create_tables()
 
     # Добавляем владельца только если он ещё не задан
     async with AsyncSessionLocal() as session:
         async with session.begin():
-
-            result = await session.execute(
-                select(ShopSettings).limit(1)
-            )
-
-            settings = result.scalar_one_or_none()
-
-            if settings is None:
+            if await session.get(ShopSettings, 1) is None:
                 session.add(
                     ShopSettings(
                         id=1,
-                        owner_telegram_id=INITIAL_OWNER_ID,
+                        owner_telegram_id=int(
+                            os.getenv("ADMIN_ID") or INITIAL_OWNER_ID
+                        ),
                     )
                 )
-                print("Владелец IBROHIM SHOP добавлен.")
 
-            else:
-                print(
-                    "Владелец уже существует. "
-                    "Изменения не внесены."
-                )
 
+async def main():
+    await init_db()
     print("Инициализация базы данных завершена.")
-
     await engine.dispose()
 
 
 if __name__ == "__main__":
-    asyncio.run(init_db())
+    asyncio.run(main())
