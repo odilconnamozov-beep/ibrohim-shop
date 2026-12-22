@@ -1,11 +1,39 @@
+
 import os
-from sqlalchemy.ext.asyncio import create_async_engine
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    Boolean,
+    Text,
+)
+from sqlalchemy.ext.asyncio import (
+    create_async_engine,
+    async_sessionmaker,
+)
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy import Column, Integer, String, Float, Boolean, Text
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_async_engine(DATABASE_URL) if DATABASE_URL else None
+engine = (
+    create_async_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+    )
+    if DATABASE_URL
+    else None
+)
+
+AsyncSessionLocal = (
+    async_sessionmaker(
+        engine,
+        expire_on_commit=False,
+    )
+    if engine
+    else None
+)
 
 
 class Base(DeclarativeBase):
