@@ -1,27 +1,37 @@
+
 import asyncio
 import os
 import logging
+
+from dotenv import load_dotenv
+
+# Загружаем настройки из .env до импорта базы данных
+load_dotenv()
 
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import Message
 
-from dotenv import load_dotenv
 from keyboards import main_menu
 from catalog import router as catalog_router
 from cart import router as cart_router
 
-load_dotenv()
 
-TOKEN = os.getenv("BOT_TOKEN")
-
+# Настройка журнала
 logging.basicConfig(level=logging.INFO)
 
+# Токен Telegram-бота
+TOKEN = os.getenv("BOT_TOKEN")
+
+# Создание диспетчера
 dp = Dispatcher()
+
+# Подключение обработчиков
 dp.include_router(catalog_router)
 dp.include_router(cart_router)
 
 
+# Команда /start
 @dp.message(CommandStart())
 async def start_handler(message: Message):
     await message.answer(
@@ -31,26 +41,40 @@ async def start_handler(message: Message):
     )
 
 
+# Обработка остальных разделов меню
 @dp.message()
 async def menu_handler(message: Message):
-    if message.text == "🛍 Каталог товаров":
-        await message.answer("🛍 Каталог товаров скоро откроется!")
-    elif message.text == "🛒 Моя корзина":
-        await message.answer("🛒 Ваша корзина пока пуста.")
-    elif message.text == "📦 Мои заказы":
-        await message.answer("📦 У вас пока нет заказов.")
+
+    if message.text == "📦 Мои заказы":
+        await message.answer(
+            "📦 История ваших заказов пока находится в разработке."
+        )
+
     elif message.text == "👤 Мой профиль":
-        await message.answer("👤 Ваш профиль будет доступен скоро.")
+        await message.answer(
+            "👤 Раздел профиля пока находится в разработке."
+        )
+
     elif message.text == "☎️ Поддержка":
-        await message.answer("☎️ Поддержка IBROHIM SHOP.")
+        await message.answer(
+            "☎️ Поддержка IBROHIM SHOP."
+        )
 
 
+# Запуск бота
 async def main():
+
     if not TOKEN:
-        raise RuntimeError("BOT_TOKEN не найден")
+        raise RuntimeError(
+            "BOT_TOKEN не найден. Проверь настройки .env"
+        )
 
     bot = Bot(token=TOKEN)
-    await dp.start_polling(bot)
+
+    try:
+        await dp.start_polling(bot)
+    finally:
+        await bot.session.close()
 
 
 if __name__ == "__main__":
